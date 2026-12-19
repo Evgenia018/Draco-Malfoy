@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодняя ёлка-адвент 🎄</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: Georgia, "Times New Roman", serif;
+    background: linear-gradient(180deg, #0b1d3a 0%, #14355f 55%, #1d4a7a 100%);
+    color: #f4e9d0;
+    padding: 24px 12px 60px;
+  }
+
+  h1 {
+    font-size: clamp(22px, 4vw, 36px);
+    text-shadow: 0 0 18px rgba(255, 215, 100, .45);
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .counter {
+    font-size: 16px;
+    opacity: .85;
+    margin-bottom: 14px;
+  }
+
+  .tree-wrap {
+    width: min(92vw, 460px);
+    filter: drop-shadow(0 18px 30px rgba(0,0,0,.45));
+  }
+
+  svg { width: 100%; height: auto; display: block; }
+
+  .bauble { cursor: pointer; }
+  .bauble .ball {
+    stroke: rgba(255,255,255,.75);
+    stroke-width: 2;
+    transition: filter .3s, transform .3s;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .bauble:hover .ball { filter: brightness(1.25) drop-shadow(0 0 8px rgba(255,255,255,.8)); }
+  .bauble text {
+    font: bold 14px Georgia, serif;
+    fill: #fff;
+    pointer-events: none;
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  .bauble .hook { fill: #ffd700; }
+
+  /* открытый шарик — золотое сияние */
+  .bauble.opened .ball { fill: #ffd54a !important; filter: drop-shadow(0 0 10px rgba(255,213,74,.9)); }
+  .bauble.opened text  { fill: #7a4d00; }
+
+  /* хлопок при открытии */
+  @keyframes pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.35); }
+    60%  { transform: scale(.92); }
+    100% { transform: scale(1); }
+  }
+  .bauble.pop .ball { animation: pop .5s ease; }
+
+  /* мигающая звезда */
+  .star { animation: twinkle 1.6s ease-in-out infinite; transform-origin: 200px 46px; transform-box: fill-box; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; filter: drop-shadow(0 0 10px gold); }
+    50%      { opacity: .55; filter: drop-shadow(0 0 3px gold); }
+  }
+
+  /* огоньки гирлянды */
+  .light { animation: glow 1.2s ease-in-out infinite; }
+  .light:nth-child(odd)  { animation-delay: .6s; }
+  @keyframes glow {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .35; }
+  }
+
+  /* модальное окно с сюрпризом */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(4, 10, 24, .72);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 10;
+    padding: 16px;
+  }
+  .overlay.show { display: flex; }
+
+  .card {
+    background: linear-gradient(160deg, #fff8ec, #ffe9c2);
+    color: #5a3a10;
+    max-width: 380px;
+    width: 100%;
+    border-radius: 18px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 0 0 6px rgba(255,213,74,.35), 0 20px 50px rgba(0,0,0,.5);
+    animation: cardIn .35s ease;
+  }
+  @keyframes cardIn {
+    from { transform: translateY(24px) scale(.92); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+  }
+  .card .emoji { font-size: 44px; }
+  .card h2 { margin: 10px 0 8px; font-size: 22px; }
+  .card p  { font-size: 17px; line-height: 1.5; }
+  .card button {
+    margin-top: 18px;
+    padding: 10px 26px;
+    border: none;
+    border-radius: 999px;
+    background: #1d4a7a;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .card button:hover { background: #2560a0; }
+
+  .controls { margin-top: 20px; }
+  .controls button {
+    padding: 9px 20px;
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 999px;
+    background: transparent;
+    color: #f4e9d0;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .controls button:hover { background: rgba(255,255,255,.12); }
+</style>
+</head>
+<body>
+
+<h1>🎄 Ёлка-адвент</h1>
+<div class="counter" id="counter"></div>
+
+<div class="tree-wrap">
+  <svg viewBox="0 0 400 460" aria-label="Новогодняя ёлка с шариками-адвентом">
+    <!-- звезда -->
+    <path class="star" fill="#ffd700" d="M200 26l6.5 14.2 15.5 1.9-11.4 10.6 3 15.3L200 60.2l-13.6 7.8 3-15.3L178 42.1l15.5-1.9z"/>
+    <!-- гирлянда-огоньки -->
+    <g>
+      <circle class="light" cx="150" cy="170" r="4" fill="#ff5b5b"/>
+      <circle class="light" cx="250" cy="170" r="4" fill="#7cf0a5"/>
+      <circle class="light" cx="120" cy="255" r="4" fill="#ffd54a"/>
+      <circle class="light" cx="280" cy="255" r="4" fill="#7cc8ff"/>
+      <circle class="light" cx="200" cy="240" r="4" fill="#ff9de0"/>
+      <circle class="light" cx="95"  cy="340" r="4" fill="#7cc8ff"/>
+      <circle class="light" cx="305" cy="340" r="4" fill="#ff5b5b"/>
+      <circle class="light" cx="160" cy="355" r="4" fill="#7cf0a5"/>
+      <circle class="light" cx="240" cy="355" r="4" fill="#ffd54a"/>
+    </g>
+    <!-- ярусы ёлки -->
+    <polygon points="200,60 118,182 282,182"  fill="#1f7a3d" stroke="#14602e" stroke-width="3"/>
+    <polygon points="200,128 88,282 312,282"  fill="#2a8a4a" stroke="#1c6a37" stroke-width="3"/>
+    <polygon points="200,222 58,402 342,402"  fill="#2f9a52" stroke="#217740" stroke-width="3"/>
+    <!-- снег на ветках -->
+    <polygon points="200,60 118,182 130,182 200,74 270,182 282,182" fill="#eaf4ff" opacity=".85"/>
+    <!-- ствол -->
+    <rect x="184" y="402" width="32" height="46" rx="5" fill="#7a4a26"/>
+    <!-- сугроб -->
+    <ellipse cx="200" cy="448" rx="150" ry="10" fill="#eaf4ff" opacity=".9"/>
+
+    <!-- шарики добавит скрипт -->
+    <g id="baubles"></g>
+  </svg>
+</div>
+
+<div class="controls">
+  <button id="reset">Начать заново</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card" id="card">
+    <div class="emoji" id="cardEmoji">🎁</div>
+    <h2 id="cardTitle">Шарик №1</h2>
+    <p id="cardText">Поздравляю!</p>
+    <button id="closeBtn">Отлично!</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Настройки ---------- */
+
+// Цвета шариков — можно менять на свои
+const COLORS = ['#e74c3c', '#3498db', '#f1c40f', '#9b59b6', '#2ecc71', '#e67e22', '#ff6fae', '#3fd0c9'];
+
+// Координаты шариков на ёлке (система SVG 400×460): снизу вверх — 1-й день самый нижний
+const POSITIONS = [
+  { x: 90,  y: 385 }, { x: 150, y: 395 }, { x: 220, y: 392 }, { x: 300, y: 380 }, // ярус 3
+  { x: 125, y: 345 }, { x: 195, y: 355 }, { x: 265, y: 345 },
+  { x: 105, y: 300 }, { x: 175, y: 310 }, { x: 245, y: 308 }, { x: 310, y: 296 },
+  { x: 140, y: 262 }, { x: 215, y: 268 },                                              // ярус 2
+  { x: 160, y: 225 }, { x: 235, y: 225 },
+  { x: 130, y: 190 }, { x: 205, y: 198 }, { x: 275, y: 190 },
+  { x: 165, y: 158 }, { x: 240, y: 156 },
+  { x: 145, y: 122 }, { x: 215, y: 118 },
+  { x: 175, y: 92 },  { x: 228, y: 90 },                                               // ярус 1
+];
+
+// Сюрпризы — впишите свои задания, пожелания или предсказания
+const SURPRISES = [
+  { e: '🎁', t: 'Сюрприз!',        p: 'Вас ждёт маленький подарок — найдите его под ёлкой!' },
+  { e: '☕', t: 'Уютный вечер',    p: 'Сегодня — какао с зефирками и любимый фильм.' },
+  { e: '🍪', t: 'Пекарь дня',      p: 'Испеките вместе печенье или пряники!' },
+  { e: '🎲', t: 'Игровой вечер',   p: 'Настольная игра или пазл — за вами выбор.' },
+  { e: '❄️', t: 'Зимняя прогулка', p: 'Прогуляйтесь, слепите снеговика или покатайтесь на санках.' },
+  { e: '🎵', t: 'Музыкальный день',p: 'Устройте танцы под любимые новогодние песни.' },
+  { e: '📖', t: 'Час сказок',      p: 'Прочитайте зимнюю сказку вслух.' },
+  { e: '🍿', t: 'Кино-вечер',      p: 'Смотрите новогодний фильм с попкорном!' },
+  { e: '🕯️', t: 'Тихий вечер',     p: 'Свечи, тёплые носки и никакого спешки.' },
+  { e: '🎨', t: 'Творчество',      p: 'Сделайте открытку или украшение своими руками.' },
+  { e: '🕺', t: 'Танцы!',          p: 'Минута танцев под любимую песню — прямо сейчас.' },
+  { e: '🧸', t: 'Обнимашки',       p: 'Кому-то сегодня очень нужны объятия.' },
+  { e: '🍎', t: 'Вкусный день',    p: 'Запечённые яблоки с корицей — обязательно!' },
+  { e: '✉️', t: 'Письмо себе',     p: 'Напишите себе письмо и откройте в следующем году.' },
+  { e: '🧩', t: 'Загадка',         p: 'Загадайте друг другу по три загадки.' },
+  { e: '⭐', t: 'Похвала дня',      p: 'Скажите каждому, за что вы им благодарны.' },
+  { e: '🛷', t: 'Катание',         p: 'Если есть снег — санки и горка ждут вас!' },
+  { e: '💃', t: 'Дискотека',       p: 'Пятнадцать минут танцев — всем вместе.' },
+  { e: '🍫', t: 'Сладкий вечер',   p: 'Сладкий стол: разрешено всё, но в меру.' },
+  { e: '📝', t: 'Пожелания',       p: 'Напишите пожелания близким и спрячьте их под ёлку.' },
+  { e: '🌟', t: 'Доброе дело',     p: 'Сделайте сегодня одно доброе дело.' },
+  { e: '🎪', t: 'Вечер веселья',   p: 'Фокусы, пантомимы или мини-концерт для семьи.' },
+  { e: '🔔', t: 'Предновогодний',  p: 'Украсьте стол и приготовьте всё к празднику.' },
+  { e: '🎉', t: 'С наступающим!',  p: 'Загадайте желание — скоро Новый год! С праздником!' },
+];
+
+/* ---------- Логика ---------- */
+
+const STORAGE_KEY = 'advent-tree-progress';
+const group = document.getElementById('baubles');
+const overlay = document.getElementById('overlay');
+const cardEmoji = document.getElementById('cardEmoji');
+const cardTitle = document.getElementById('cardTitle');
+const cardText = document.getElementById('cardText');
+const counterEl = document.getElementById('counter');
+
+// прогресс: массив из 24 значений false/true
+function loadProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(raw) && raw.length === 24) return raw;
+  } catch (e) {}
+  return Array(24).fill(false);
+}
+let progress = loadProgress();
+
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+function updateCounter() {
+  const n = progress.filter(Boolean).length;
+  counterEl.textContent = n === 24
+    ? '🎉 Все 24 шарика открыты! С наступающим Новым годом!'
+    : `Открыто шариков: ${n} из 24`;
+}
+
+// создаём шарики на ёлке
+POSITIONS.forEach((pos, i) => {
+  const day = i + 1;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.classList.add('bauble');
+  if (progress[i]) g.classList.add('opened');
+  g.setAttribute('role', 'button');
+  g.setAttribute('tabindex', '0');
+  g.setAttribute('aria-label', `Шарик номер ${day}`);
+
+  // петелька
+  const hook = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  hook.setAttribute('cx', pos.x);
+  hook.setAttribute('cy', pos.y - 17);
+  hook.setAttribute('r', 3.5);
+  hook.setAttribute('class', 'hook');
+
+  // сам шарик
+  const ball = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  ball.setAttribute('cx', pos.x);
+  ball.setAttribute('cy', pos.y);
+  ball.setAttribute('r', 16);
+  ball.setAttribute('fill', COLORS[i % COLORS.length]);
+  ball.setAttribute('class', 'ball');
+
+  // номер дня
+  const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  text.setAttribute('x', pos.x);
+  text.setAttribute('y', pos.y + 1);
+  text.textContent = day;
+
+  g.append(hook, ball, text);
+  group.append(g);
+
+  const open = () => {
+    if (progress[i]) return;           // уже открыт
+    progress[i] = true;
+    saveProgress();
+    g.classList.add('pop', 'opened');
+    setTimeout(() => g.classList.remove('pop'), 550);
+    updateCounter();
+    const s = SURPRISES[i];
+    cardEmoji.textContent = s.e;
+    cardTitle.textContent = `Шарик №${day}`;
+    cardText.textContent = s.p;
+    overlay.classList.add('show');
+  };
+
+  g.addEventListener('click', open);
+  g.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+  });
+});
+
+// закрытие окна
+document.getElementById('closeBtn').addEventListener('click', () => overlay.classList.remove('show'));
+overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('show'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') overlay.classList.remove('show'); });
+
+// сброс прогресса
+document.getElementById('reset').addEventListener('click', () => {
+  progress = Array(24).fill(false);
+  saveProgress();
+  document.querySelectorAll('.bauble').forEach(b => b.classList.remove('opened'));
+  updateCounter();
+});
+
+updateCounter();
+</script>
+</body>
+</html>
